@@ -13,6 +13,8 @@
 !/implementation.md
 !/methodology_graph.md
 !/summary.md
+!/architecture.md
+!/expected_architecture.md
 
 # 1. data -> tables -> time windows
 !/build_dataframes.py
