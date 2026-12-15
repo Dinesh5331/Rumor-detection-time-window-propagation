@@ -17,7 +17,8 @@ Final result (stratified 70/15/15 split, test = 871 threads): accuracy 0.870, AU
 rumour F1 0.809, non-rumour F1 0.902. See `explanation.md` for the method, all results and a validity review.
 That review covers near-duplicate leakage in the random split and leave-one-event-out numbers.
 
-> The dataset and all generated data (tables, embeddings, graphs, clusters, results) are **not** in this repo.
+> Generated data (tables, embeddings, graphs, clusters, results) is **not** in this repo; regenerate it with the scripts below.
+> The raw PHEME dataset is shared separately (DVC or per-event zips of `pheme-rnr-dataset/`). Unzip so the five event folders sit in `pheme-rnr-dataset/` before running the scripts.
 > Download PHEME and regenerate them with the scripts below.
 
 ## Repository structure
@@ -25,6 +26,8 @@ That review covers near-duplicate leakage in the random split and leave-one-even
 ```
 .
 ├── README.md, requirements.txt
+├── architecture.md           # implemented pipeline, graph structure, limitations
+├── expected_architecture.md  # target design and evaluation still needed
 ├── explanation.md            # what was done and why, results, validity review
 ├── implementation.md         # scripts, parameters, data formats, run order
 ├── methodology_graph.md      # spec for per-thread propagation-graph construction
