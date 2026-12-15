@@ -19,7 +19,6 @@ That review covers near-duplicate leakage in the random split and leave-one-even
 
 > Generated data (tables, embeddings, graphs, clusters, results) is **not** in this repo; regenerate it with the scripts below.
 > The raw PHEME dataset is shared separately (DVC or per-event zips of `pheme-rnr-dataset/`). Unzip so the five event folders sit in `pheme-rnr-dataset/` before running the scripts.
-> Download PHEME and regenerate them with the scripts below.
 
 ## Repository structure
 
