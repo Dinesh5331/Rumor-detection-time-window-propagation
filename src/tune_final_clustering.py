@@ -6,8 +6,8 @@ tunefin_r<r>_t<thr>). Compare on VALIDATION macro-F1 only.
 The hybrid formula stays 0.15*Jaccard + 0.85*cosine.
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe tune_final_clustering.py --run
-    venv\\Scripts\\python.exe tune_final_clustering.py --summarize
+    venv\\Scripts\\python.exe src/tune_final_clustering.py --run
+    venv\\Scripts\\python.exe src/tune_final_clustering.py --summarize
 """
 
 from __future__ import annotations

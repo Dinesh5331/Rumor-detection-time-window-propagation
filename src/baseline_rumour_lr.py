@@ -2,7 +2,7 @@
     lr_source : logistic regression on the MiniLM embedding of the source tweet only
     lr_thread : logistic regression on [source embedding, mean embedding of the whole thread, log #tweets]
 Decision threshold is tuned on validation only. Writes pheme-results/runs/baseline_<name>.parquet.
-Usage (from D:\\Research): venv\\Scripts\\python.exe baseline_rumour_lr.py
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/baseline_rumour_lr.py
 """
 
 from __future__ import annotations

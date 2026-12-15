@@ -16,7 +16,7 @@ Output : pheme-semantic-graphs/
 No JSON, no CSV for the edge lists (they have up to tens of millions of rows).
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_semantic_graphs.py [--threshold 0.4] [--events ...] [--intervals ...]
+    venv\\Scripts\\python.exe src/build_semantic_graphs.py [--threshold 0.4] [--events ...] [--intervals ...]
 """
 
 from __future__ import annotations

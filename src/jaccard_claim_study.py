@@ -7,7 +7,7 @@ train split only; they are not used to build any model feature. Also a 5-NN majo
 Compared: cosine, Jaccard alone (J0 word set, J_idf weighted), and hybrids alpha*J + (1-alpha)*cosine for alpha in {0.15, 0.3, 0.5},
 plus a window-normalised Jaccard (J divided by its 99th percentile in the window, clipped to 1) so that J spans a range comparable to cosine.
 
-Usage (from D:\\Research): venv\\Scripts\\python.exe jaccard_claim_study.py -> pheme-results/jaccard_claim_study.csv
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/jaccard_claim_study.py -> pheme-results/jaccard_claim_study.csv
 """
 
 from __future__ import annotations

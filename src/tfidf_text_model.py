@@ -3,7 +3,7 @@
 Features: word 1-2-gram TF-IDF of the SOURCE tweet and, separately, of the concatenated REPLIES (first --replies
 replies, time order), URLs -> "http", @mentions -> "@user". Labels are only the training target. Writes predictions in
 the same format as the GNN (pheme-results/preds/<tag>_seed0[_val].parquet) so evaluate_per_event.py can blend it.
-Usage (from D:\\Research): venv\\Scripts\\python.exe tfidf_text_model.py [--tag tfidf_lr] [--C 4]
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/tfidf_text_model.py [--tag tfidf_lr] [--C 4]
 """
 
 from __future__ import annotations

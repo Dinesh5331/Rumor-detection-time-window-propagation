@@ -1,7 +1,7 @@
 """Bootstrap 95% confidence intervals (2,000 resamples of the test threads) per event for a blend of saved predictions,
 compared with the target table. Threshold = validation-chosen global threshold (same as evaluate_per_event.py).
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe bootstrap_ci.py --sources tfidf_lr_C4 v1_gfbert "pe_*" --name final_tfidf_mcl
+    venv\\Scripts\\python.exe src/bootstrap_ci.py --sources tfidf_lr_C4 v1_gfbert "pe_*" --name final_tfidf_mcl
 Output: pheme-results/per_event_<name>_ci.csv
 """
 

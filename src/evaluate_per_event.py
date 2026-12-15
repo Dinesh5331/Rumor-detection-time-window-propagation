@@ -10,9 +10,9 @@ Several sources are blended by averaging their probabilities per thread.
 Output: pheme-results/per_event_<name>.csv  (+ printed comparison with the targets)
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe evaluate_per_event.py --sources v1_gfbert --name v1
-    venv\\Scripts\\python.exe evaluate_per_event.py --sources "pe_*" --name per_event_models
-    venv\\Scripts\\python.exe evaluate_per_event.py --sources v1_gfbert "pe_*" ft_bert --name blend
+    venv\\Scripts\\python.exe src/evaluate_per_event.py --sources v1_gfbert --name v1
+    venv\\Scripts\\python.exe src/evaluate_per_event.py --sources "pe_*" --name per_event_models
+    venv\\Scripts\\python.exe src/evaluate_per_event.py --sources v1_gfbert "pe_*" ft_bert --name blend
 """
 
 from __future__ import annotations

@@ -11,7 +11,7 @@ Saved as float16 .npy, rows aligned with tweets.parquet (row i = tweets.parquet 
     pheme-embeddings/tweet_index.parquet          row, event, tweet_id  (alignment check)
 
 Resumable: finished chunks are kept in pheme-embeddings/chunks/ and skipped on rerun.
-Usage (from D:\\Research):  venv\\Scripts\\python.exe embed_tweets_bert.py
+Usage (from D:\\Research):  venv\\Scripts\\python.exe src/embed_tweets_bert.py
 """
 
 from __future__ import annotations

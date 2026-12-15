@@ -10,7 +10,7 @@ For every event with its chosen window (hours) this produces, from the dataframe
 and the clusters folder pheme-clusters/<name> used for training (node_clusters + windows, all events).
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_final_windows.py --windows charliehebdo=4 ferguson=24 germanwings-crash=8 ^
+    venv\\Scripts\\python.exe src/build_final_windows.py --windows charliehebdo=4 ferguson=24 germanwings-crash=8 ^
         ottawashooting=4 sydneysiege=3 --inflation 3 [--threshold 0.4] [--name final_r3]
 """
 

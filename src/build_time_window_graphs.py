@@ -21,9 +21,9 @@ Replies whose parent is in an earlier window are counted (cross_window_replies) 
 not linked.
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_time_window_graphs.py
-    venv\\Scripts\\python.exe build_time_window_graphs.py --events ferguson --intervals 24 12
-    venv\\Scripts\\python.exe build_time_window_graphs.py --png     # also draw each graph (slow)
+    venv\\Scripts\\python.exe src/build_time_window_graphs.py
+    venv\\Scripts\\python.exe src/build_time_window_graphs.py --events ferguson --intervals 24 12
+    venv\\Scripts\\python.exe src/build_time_window_graphs.py --png     # also draw each graph (slow)
 """
 
 from __future__ import annotations

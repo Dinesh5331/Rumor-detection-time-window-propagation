@@ -14,8 +14,8 @@ Pipeline
      chosen on validation, never on test.
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe select_windows.py --run [--inflation 3]
-    venv\\Scripts\\python.exe select_windows.py --summarize [--inflation 3]
+    venv\\Scripts\\python.exe src/select_windows.py --run [--inflation 3]
+    venv\\Scripts\\python.exe src/select_windows.py --summarize [--inflation 3]
 """
 
 from __future__ import annotations

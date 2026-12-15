@@ -11,7 +11,7 @@ Per (event, hours):
     threads_in_one_window         share of threads entirely inside one window
     eligible                      busiest window <= --max-window-tweets (dense MCL stays tractable)
 Output: pheme-results/window_diagnostics.{parquet,csv}
-Usage (from D:\\Research): venv\\Scripts\\python.exe window_diagnostics.py
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/window_diagnostics.py
 """
 
 from __future__ import annotations

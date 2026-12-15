@@ -17,7 +17,7 @@ _archive_old_graphs/pheme-time-windows). Each window folder additionally gets da
 
 Needs pheme-dataframes/ (run build_dataframes.py first).
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_time_windows_from_dataframes.py [--out DIR] [--no-graphml]
+    venv\\Scripts\\python.exe src/build_time_windows_from_dataframes.py [--out DIR] [--no-graphml]
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Collect pheme-results/runs/*.parquet into one table: mean +- std over seeds per experiment.
 Experiments are ranked by VALIDATION macro-F1 (never by test). Writes pheme-results/results_summary.{parquet,csv}.
-Usage (from D:\\Research): venv\\Scripts\\python.exe summarize_results.py
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/summarize_results.py
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Per-event statistics of the whole project (dataset, propagation graphs, windows, semantic graphs, clusters).
 Reads only the dataframe / result files. Writes pheme-results/event_stats.{parquet,csv} (one row per event + a TOTAL row).
-Usage (from D:\\Research): venv\\Scripts\\python.exe event_stats.py [--clusters-dir pheme-clusters/<folder>]
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/event_stats.py [--clusters-dir pheme-clusters/<folder>]
 """
 
 from __future__ import annotations

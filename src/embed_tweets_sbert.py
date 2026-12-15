@@ -9,7 +9,7 @@ Output (rows aligned with tweets.parquet row order):
     pheme-embeddings/minilm_l6_v2.npy        (N, 384) float16, L2-normalised
     pheme-embeddings/tweet_index.parquet     row, event, tweet_id (alignment check; written if missing)
 Resumable via pheme-embeddings/chunks_minilm/.
-Usage (from D:\\Research):  venv\\Scripts\\python.exe embed_tweets_sbert.py
+Usage (from D:\\Research):  venv\\Scripts\\python.exe src/embed_tweets_sbert.py
 """
 
 from __future__ import annotations

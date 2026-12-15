@@ -13,7 +13,7 @@ Labels are only the training target (BCE with pos_weight); they are not used in 
 Split: stratified 70 / 15 / 15 (rumour_common.get_splits). Epoch + decision threshold are chosen on validation only.
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe train_rumour_gnn.py --clusters-dir pheme-clusters/dynamic_r2 --tag dyn_r2_gat
+    venv\\Scripts\\python.exe src/train_rumour_gnn.py --clusters-dir pheme-clusters/dynamic_r2 --tag dyn_r2_gat
     ... --model gcn | --no-cluster | --no-window | --cluster-edges | --seeds 0 1 2 | --save-preds
 Results -> pheme-results/runs/<tag>.parquet (one row per seed) and pheme-results/preds/<tag>_seed<s>.parquet
 """

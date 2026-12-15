@@ -8,7 +8,7 @@ pheme-results/preds/<tag>_seed<s>[_val].parquet, so evaluate_per_event.py can av
 It is an independent text model (no graph), so ensembling it with the GNN needs no cross-fitting.
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe finetune_bert_text.py --tag ft_bert --seeds 0 --epochs 3 --threads 8
+    venv\\Scripts\\python.exe src/finetune_bert_text.py --tag ft_bert --seeds 0 --epochs 3 --threads 8
 """
 
 from __future__ import annotations

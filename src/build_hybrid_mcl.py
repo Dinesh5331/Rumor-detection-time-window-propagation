@@ -19,8 +19,8 @@ Output: pheme-clusters/<scheme>_r<inflation>/   (+ _t<threshold> if != 0.4, + _m
     hybrid_edges/<event>/<window_id>.parquet   src, tgt (1-based index in the window), sim, cosine, jaccard
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_hybrid_mcl.py --scheme dynamic
-    venv\\Scripts\\python.exe build_hybrid_mcl.py --scheme fixed3 --inflation 2.0
+    venv\\Scripts\\python.exe src/build_hybrid_mcl.py --scheme dynamic
+    venv\\Scripts\\python.exe src/build_hybrid_mcl.py --scheme fixed3 --inflation 2.0
 """
 
 from __future__ import annotations

@@ -6,9 +6,9 @@ The hybrid formula stays 0.15*Jaccard + 0.85*cosine. Settings varied: MCL inflat
 hybrid score, and the dynamic-window rule (min tweets / max 3h-bins per window).
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe tune_clustering.py --part 0 2      # run settings 0,2,4,... (use 2 parts in parallel)
-    venv\\Scripts\\python.exe tune_clustering.py --part 1 2
-    venv\\Scripts\\python.exe tune_clustering.py --summarize     # table pheme-results/tuning_summary.{parquet,csv}
+    venv\\Scripts\\python.exe src/tune_clustering.py --part 0 2      # run settings 0,2,4,... (use 2 parts in parallel)
+    venv\\Scripts\\python.exe src/tune_clustering.py --part 1 2
+    venv\\Scripts\\python.exe src/tune_clustering.py --summarize     # table pheme-results/tuning_summary.{parquet,csv}
 """
 
 from __future__ import annotations

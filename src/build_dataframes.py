@@ -18,7 +18,7 @@ Rules
   (window name "<h>_<k>", e.g. 24_1). Empty windows are included in windows.*.
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_dataframes.py
+    venv\\Scripts\\python.exe src/build_dataframes.py
 Then in Python:  pd.read_parquet("pheme-dataframes/tweets.parquet")
 """
 

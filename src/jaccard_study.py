@@ -15,7 +15,7 @@ Variants
   J_idf    IDF-weighted set Jaccard of stemmed words:  sum w(A&B) / sum w(A|B), w = log(N/df) over the event's tweets
   J_idfall same as J_idf but stop words kept (their IDF weight is ~0, so they cannot dominate)
 
-Usage (from D:\\Research): venv\\Scripts\\python.exe jaccard_study.py   -> pheme-results/jaccard_study.csv
+Usage (from D:\\Research): venv\\Scripts\\python.exe src/jaccard_study.py   -> pheme-results/jaccard_study.csv
 """
 
 from __future__ import annotations
