@@ -30,7 +30,7 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 from sklearn.metrics import roc_auc_score
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = __import__("pathlib").Path(__file__).resolve().parent
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 URL, MENTION, WORD, NONALNUM = re.compile(r"https?://\S+|www\.\S+"), re.compile(r"@\w+"), re.compile(r"[a-z0-9]+"), re.compile(r"[^a-z0-9]+")
 STOP = set(ENGLISH_STOP_WORDS) | {"rt", "amp"}
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")

@@ -27,7 +27,7 @@ from transformers import AutoModel, AutoTokenizer
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pheme-embeddings"
 CHUNKS = OUT / "chunks"
 MODEL = "bert-base-uncased"

@@ -32,7 +32,7 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "pheme-rnr-dataset"
 OUT = ROOT / "pheme-dataframes"
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")

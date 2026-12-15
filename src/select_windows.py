@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PY = str(ROOT / "venv" / "Scripts" / "python.exe")
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")
 HOURS = (2, 3, 4, 6, 8, 12, 24)
@@ -52,7 +52,7 @@ def cluster_one(ev, h, r):
     if (d / "params.json").exists():
         return
     print(f"clustering {ev} h={h}", flush=True)
-    subprocess.run([PY, "build_hybrid_mcl.py", "--scheme", "static", "--hours", str(h), "--events", ev,
+    subprocess.run([PY, "src/build_hybrid_mcl.py", "--scheme", "static", "--hours", str(h), "--events", ev,
                     "--inflation", str(r), "--out-name", f"static_cache/{ev}_h{h}_r{r:g}", "--no-edges",
                     "--threads", "4"], cwd=ROOT, check=True)
 
@@ -75,7 +75,7 @@ def train_one(h, r):
     name, mapping = assemble(h, r)
     tag = f"win_cand_h{h}_r{r:g}"
     print(f"training {tag} mapping={mapping}", flush=True)
-    subprocess.run([PY, "train_rumour_gnn.py", "--clusters-dir", f"pheme-clusters/{name}", "--tag", tag,
+    subprocess.run([PY, "src/train_rumour_gnn.py", "--clusters-dir", f"pheme-clusters/{name}", "--tag", tag,
                     "--seeds", "0", "1", "2", "3", "4", "--threads", "4", "--save-preds"], cwd=ROOT, check=True)
 
 

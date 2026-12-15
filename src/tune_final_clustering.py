@@ -24,7 +24,7 @@ import pandas as pd
 from tune_clustering import cluster_stats
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PY = str(ROOT / "venv" / "Scripts" / "python.exe")
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")
 HOURS = json.loads((ROOT / "pheme-results" / "best_windows.json").read_text(encoding="utf-8"))["hours"]
@@ -42,7 +42,7 @@ def run_one(r, t):
         h = HOURS[ev]
         d = parts / f"{ev}_h{h:g}"
         if not (d / "params.json").exists():
-            subprocess.run([PY, "build_hybrid_mcl.py", "--scheme", "static", "--hours", str(h), "--events", ev,
+            subprocess.run([PY, "src/build_hybrid_mcl.py", "--scheme", "static", "--hours", str(h), "--events", ev,
                             "--inflation", str(r), "--threshold", str(t), "--no-edges", "--threads", "4",
                             "--out-name", f"tune_final_{tname(r, t)}_parts/{ev}_h{h:g}"], cwd=ROOT, check=True)
     out = ROOT / "pheme-clusters" / f"tune_final_{tname(r, t)}"
@@ -54,7 +54,7 @@ def run_one(r, t):
     (ROOT / "pheme-results" / "tuning").mkdir(parents=True, exist_ok=True)
     stats = {"inflation": r, "threshold": t, **cluster_stats(f"tune_final_{tname(r, t)}")}
     (ROOT / "pheme-results" / "tuning" / f"tune_final_{tname(r, t)}.json").write_text(json.dumps(stats), encoding="utf-8")
-    subprocess.run([PY, "train_rumour_gnn.py", "--clusters-dir", f"pheme-clusters/tune_final_{tname(r, t)}",
+    subprocess.run([PY, "src/train_rumour_gnn.py", "--clusters-dir", f"pheme-clusters/tune_final_{tname(r, t)}",
                     "--tag", f"tunefin_{tname(r, t)}", "--seeds", "0", "1", "2", "3", "4", "--threads", "4"],
                    cwd=ROOT, check=True)
 

@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PY = str(ROOT / "venv" / "Scripts" / "python.exe")
 SEEDS = ["0", "1", "2", "3", "4"]
 
@@ -75,7 +75,7 @@ def run_setting(i: int):
     d = ROOT / "pheme-clusters" / name
     if not (d / "params.json").exists():
         print(f"[{i}] clustering {name}", flush=True)
-        subprocess.run([PY, "build_hybrid_mcl.py", "--scheme", "dynamic", "--inflation", str(infl),
+        subprocess.run([PY, "src/build_hybrid_mcl.py", "--scheme", "dynamic", "--inflation", str(infl),
                         "--threshold", str(thr), "--min-tweets", str(mt), "--max-bins", str(mb), "--no-edges"],
                        cwd=ROOT, check=True)
     (ROOT / "pheme-results" / "tuning").mkdir(parents=True, exist_ok=True)
@@ -83,7 +83,7 @@ def run_setting(i: int):
              **cluster_stats(name)}
     (ROOT / "pheme-results" / "tuning" / f"{name}.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
     print(f"[{i}] training {name}  stats: {stats}", flush=True)
-    subprocess.run([PY, "train_rumour_gnn.py", "--clusters-dir", f"pheme-clusters/{name}", "--tag", f"tune_{name}",
+    subprocess.run([PY, "src/train_rumour_gnn.py", "--clusters-dir", f"pheme-clusters/{name}", "--tag", f"tune_{name}",
                     "--seeds", *SEEDS, "--threads", "4", "--save-preds"], cwd=ROOT, check=True)
 
 

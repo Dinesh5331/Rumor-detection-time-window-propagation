@@ -89,11 +89,11 @@ The number of clusters is free (as requested); we tuned it (Section 5).
 ### Step 5 — Choosing the window length per event
 Instead of one window length for all events we chose a **static window length per event**, using the histograms and the data:
 
-1. *Diagnostics* (`window_diagnostics.py`) for 2, 3, 4, 6, 8, 12, 24 h: number of windows, tweets per window, how much of the
+1. *Diagnostics* (`src/window_diagnostics.py`) for 2, 3, 4, 6, 8, 12, 24 h: number of windows, tweets per window, how much of the
    event sits in the busiest window, and how many reply edges stay inside a window. The trade-off is clear: short windows resolve the
    burst but cut reply chains (only 68–81 % of replies stay in a 2-hour window), long windows keep cascades (90–98 %) but pile the whole burst into one window.
    A window is only eligible if its busiest window has ≤ 11,000 tweets (dense Markov clustering stays tractable).
-2. *Validation* (`select_windows.py`): for every eligible length we clustered, trained the same graph model and measured the
+2. *Validation* (`src/select_windows.py`): for every eligible length we clustered, trained the same graph model and measured the
    event's own **validation** macro-F1. The best length per event is the arg-max on validation (test was never used):
 
 | Event | Chosen window | Windows | Median / max tweets per window |
@@ -212,7 +212,7 @@ Non-rumour-class precision / recall: Charlie 0.953 / 0.914, Ferguson 0.887 / 0.9
 Gaps to the target table: accuracy −0.026 (Charlie), −0.011 (Ferguson), −0.053 (Germanwings), −0.003 (Ottawa), **+0.024** (Sydney); AUC −0.009 (Charlie), −0.004 (Ferguson), **+0.145** (Germanwings), **+0.098** (Ottawa), **+0.066** (Sydney).
 So with Markov clustering + TF-IDF, AUC is at or above target on three events and within 0.01 on the other two; accuracy is above target only on Sydney, within 0.011 on Ferguson and 0.003 on Ottawa, and below on Charlie and (mainly) Germanwings.
 
-95 % bootstrap confidence intervals (2,000 resamples of the test threads, `bootstrap_ci.py`):
+95 % bootstrap confidence intervals (2,000 resamples of the test threads, `src/bootstrap_ci.py`):
 
 | Event | Accuracy (95 % CI) | Target acc. inside CI? | AUC (95 % CI) | Target AUC inside CI? |
 |---|---|---|---|---|
@@ -273,7 +273,7 @@ Result files: `pheme-results/per_event_final.csv` (both threshold modes), `per_e
 
 ---
 
-# EVALUATION CHECKS (end-to-end review; script: `review_diagnostics.py`)
+# EVALUATION CHECKS (end-to-end review; script: `src/review_diagnostics.py`)
 
 These checks put the results above in context.
 
@@ -298,7 +298,7 @@ These checks put the results above in context.
 
 **Problem.** In `sim = 0.15·Jaccard + 0.85·cosine` the word-set Jaccard averages ≈ 0.007 over tweet pairs of a window, so the hybrid was practically pure cosine.
 
-**Question.** Is that a flaw of the Jaccard *definition* (fixable) or of the idea itself? Two label-free / train-only checks on the final windows (`jaccard_study.py`, `jaccard_claim_study.py`):
+**Question.** Is that a flaw of the Jaccard *definition* (fixable) or of the idea itself? Two label-free / train-only checks on the final windows (`src/jaccard_study.py`, `src/jaccard_claim_study.py`):
 
 1. *Same-conversation test* (99,031 pairs; same thread vs different thread, same window). AUC alone: cosine 0.721; Jaccard variants 0.569–0.576
    (original word set 0.569, stemmed 0.574, + bigrams 0.574, character 4-grams 0.571, IDF-weighted 0.575, IDF-weighted with stop words kept 0.576). Hybrid with any of them: 0.7217–0.7222 (cosine alone 0.7212).
@@ -309,7 +309,7 @@ These checks put the results above in context.
 **Finding.** Jaccard overlap is *redundant* with the sentence-embedding cosine here: changing its definition (stemming, bigrams, character n-grams, IDF weights), its scale (normalisation) or its weight α changes nothing measurable.
 The formula is valid and harmless; the Jaccard term is best described as a lexical regulariser on top of the cosine graph rather than a separate source of information.
 
-**What was changed.** `build_hybrid_mcl.py` got an option `--jaccard idf` (IDF-weighted Jaccard of stemmed words; no hand-made stop-word list; IDF from the event's own tweets, no labels). The default stays the original `word` Jaccard so that all existing results remain valid.
+**What was changed.** `src/build_hybrid_mcl.py` got an option `--jaccard idf` (IDF-weighted Jaccard of stemmed words; no hand-made stop-word list; IDF from the event's own tweets, no labels). The default stays the original `word` Jaccard so that all existing results remain valid.
 Re-clustering all final windows with `--jaccard idf` gives nearly identical clusters (agreement with the original clusters: adjusted Rand index 0.93–0.98, NMI 0.98–0.99; hybrid edges −0.8 % to −2.1 %), so the downstream model and all reported results carry over unchanged.
 
 | Event | Clusters (word → IDF) | Hybrid edges (word → IDF) | ARI | NMI |

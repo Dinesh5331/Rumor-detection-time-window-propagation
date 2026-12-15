@@ -27,7 +27,7 @@ import pandas as pd
 from rumour_common import best_threshold, metrics
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PREDS = ROOT / "pheme-results" / "preds"
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")
 

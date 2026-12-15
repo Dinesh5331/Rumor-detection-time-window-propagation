@@ -7,36 +7,36 @@ Data: 5 events, 5,802 threads, 102,440 unique tweets. Labels are only the traini
 
 ```
 pheme-rnr-dataset/ (raw tweet JSON, label = folder name)
-        |  build_dataframes.py            dedupe by tweet id, rebuild reply edges, assign windows
+        |  src/build_dataframes.py            dedupe by tweet id, rebuild reply edges, assign windows
         v
 pheme-dataframes/  tweets | edges | threads | windows | events   (parquet + csv)
         |                                   |
-        |  build_time_windows_from_dataframes.py      embed_tweets_sbert.py
+        |  src/build_time_windows_from_dataframes.py      src/embed_tweets_sbert.py
         v                                   v
 pheme-time-windows/ (propagation graph      pheme-embeddings/minilm_l6_v2.npy
  per 24/12/6/3 h window)                    (all-MiniLM-L6-v2, 384-d, L2-normalised)
                                             |
-                      build_hybrid_mcl.py   v
+                      src/build_hybrid_mcl.py   v
                       hybrid similarity per window: sim = 0.15*Jaccard + 0.85*cosine
                       edge if sim > 0.4  ->  Markov clustering (MCL)
                                             |
                                             v
                               pheme-clusters/<scheme>_r<inflation>/node_clusters.parquet
                                             |
-        select_windows.py / build_final_windows.py   (window length per event, chosen on validation)
+        src/select_windows.py / src/build_final_windows.py   (window length per event, chosen on validation)
                                             v
                        pheme-final-windows/<event>/<h>hr/<window>/ {tweets, propagation_edges, semantic_edges}
                                             |
                                             v
-                 train_rumour_gnn.py   per-thread graph -> GAT -> sigmoid  P(rumour)
-                 tfidf_text_model.py   TF-IDF + logistic regression
-                 finetune_bert_text.py (extra, optional) fine-tuned BERT
+                 src/train_rumour_gnn.py   per-thread graph -> GAT -> sigmoid  P(rumour)
+                 src/tfidf_text_model.py   TF-IDF + logistic regression
+                 src/finetune_bert_text.py (extra, optional) fine-tuned BERT
                                             |
                                             v
-                 evaluate_per_event.py  average of probabilities, per-event metrics, bootstrap CIs
+                 src/evaluate_per_event.py  average of probabilities, per-event metrics, bootstrap CIs
 ```
 
-## Per-thread graph fed to the GAT (`train_rumour_gnn.py`)
+## Per-thread graph fed to the GAT (`src/train_rumour_gnn.py`)
 
 | Node type | Feature | Links |
 |---|---|---|
@@ -51,12 +51,12 @@ Loss: BCE with pos_weight; Adam; early stopping and threshold chosen on validati
 
 | Stage | Scripts |
 |---|---|
-| Tables and windows | `build_dataframes.py`, `build_time_windows_from_dataframes.py`, `build_time_window_graphs.py` (reference), `event_timeline.py`, `event_histograms.py` |
-| GraphML propagation graphs | `build_source_graphs.py`, `build_event_graphs.py` |
-| Embeddings, semantic graphs | `embed_tweets_sbert.py`, `embed_tweets_bert.py`, `build_semantic_graphs.py` |
-| Hybrid graph + MCL, window choice | `build_hybrid_mcl.py`, `build_hybrid_mcl_sparse.py`, `select_windows.py`, `window_diagnostics.py`, `build_final_windows.py`, `tune_clustering.py`, `tune_final_clustering.py` |
-| Models | `rumour_common.py`, `train_rumour_gnn.py`, `tfidf_text_model.py`, `baseline_rumour_lr.py`, `finetune_bert_text.py` |
-| Evaluation / analysis | `evaluate_per_event.py`, `bootstrap_ci.py`, `summarize_results.py`, `event_stats.py`, `review_diagnostics.py`, `jaccard_study.py`, `jaccard_claim_study.py` |
+| Tables and windows | `src/build_dataframes.py`, `src/build_time_windows_from_dataframes.py`, `src/build_time_window_graphs.py` (reference), `src/event_timeline.py`, `src/event_histograms.py` |
+| GraphML propagation graphs | `src/build_source_graphs.py`, `src/build_event_graphs.py` |
+| Embeddings, semantic graphs | `src/embed_tweets_sbert.py`, `src/embed_tweets_bert.py`, `src/build_semantic_graphs.py` |
+| Hybrid graph + MCL, window choice | `src/build_hybrid_mcl.py`, `src/build_hybrid_mcl_sparse.py`, `src/select_windows.py`, `src/window_diagnostics.py`, `src/build_final_windows.py`, `src/tune_clustering.py`, `src/tune_final_clustering.py` |
+| Models | `src/rumour_common.py`, `src/train_rumour_gnn.py`, `src/tfidf_text_model.py`, `src/baseline_rumour_lr.py`, `src/finetune_bert_text.py` |
+| Evaluation / analysis | `src/evaluate_per_event.py`, `src/bootstrap_ci.py`, `src/summarize_results.py`, `src/event_stats.py`, `src/review_diagnostics.py`, `src/jaccard_study.py`, `src/jaccard_claim_study.py` |
 
 ## Data rules
 

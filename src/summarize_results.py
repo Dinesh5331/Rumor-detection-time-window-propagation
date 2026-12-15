@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "pheme-results" / "runs"
 COLS = ["accuracy", "precision_true", "recall_true", "f1_true", "precision_false", "recall_false", "f1_false",
         "macro_f1", "auc"]

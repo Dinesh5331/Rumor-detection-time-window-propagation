@@ -26,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PY = str(ROOT / "venv" / "Scripts" / "python.exe")
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")
 
@@ -52,7 +52,7 @@ def main():
         parts[ev] = ROOT / "pheme-clusters" / part
         if not (parts[ev] / "params.json").exists():
             print(f"hybrid + MCL: {ev} h={h:g}", flush=True)
-            subprocess.run([PY, "build_hybrid_mcl.py", "--scheme", "static", "--hours", str(h), "--events", ev,
+            subprocess.run([PY, "src/build_hybrid_mcl.py", "--scheme", "static", "--hours", str(h), "--events", ev,
                             "--inflation", str(a.inflation), "--threshold", str(a.threshold), "--out-name", part,
                             "--threads", "8"], cwd=ROOT, check=True)
 

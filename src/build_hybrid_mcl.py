@@ -1,11 +1,4 @@
-"""SIDE BRANCH of build_hybrid_mcl.py: same method, plus a sparse MCL so that big windows are not skipped.
-
-The main pipeline (build_hybrid_mcl.py, pheme-clusters/) is untouched. This script writes only to
-pheme-clusters-sparse/. With --mcl auto (default) windows up to 11,000 tweets use the original dense code,
-so their clusters are identical; bigger windows use the sparse implementation (checked: identical edges and
-clusters, ARI 1.0, against dense on 9 windows of 137-6,997 tweets).
-
-Hybrid semantic graph + Markov clustering (MCL) per time window, from the dataframes.
+"""Hybrid semantic graph + Markov clustering (MCL) per time window, from the dataframes.
 
 Hybrid similarity (user-specified formula):
     sim(t1, t2) = alpha * Jaccard(t1, t2) + beta * cosine(t1, t2),   beta = 0.85, alpha = 1 - beta = 0.15
@@ -13,8 +6,6 @@ Hybrid similarity (user-specified formula):
     - Jaccard: word sets (lower-cased, URLs / @mentions / "rt" removed, English stop words removed)
     Edge between two tweets of the same window when sim > threshold (0.4, as in the cosine-only graph).
 MCL (Markov clustering) is then run on the weighted hybrid graph of each window.
-Windows above --dense-max (11,000) tweets use the sparse implementation (blockwise similarity + scipy-sparse MCL,
-same algorithm and parameters), so no window is skipped; --mcl dense/sparse forces one implementation.
 
 Window schemes (--scheme):
     fixed3  : the 3-hour windows (win_3 in tweets.parquet)
@@ -22,14 +13,14 @@ Window schemes (--scheme):
               holds >= --min-tweets tweets (200) or spans --max-bins bins (8 = 24 h). Burst bins are never
               split, so bursts keep 3-hour resolution while quiet periods are merged up to a day.
 
-Output: pheme-clusters-sparse/<scheme>_r<inflation>/   (+ _t<threshold> if != 0.4, + _m<min>_b<bins> if != 200/8)
+Output: pheme-clusters/<scheme>_r<inflation>/   (+ _t<threshold> if != 0.4, + _m<min>_b<bins> if != 200/8)
     node_clusters.parquet   event, tweet_id, window_id, cluster_id (unique per event+window), cluster_size
     windows.parquet/.csv    one row per window: time span, nodes, hybrid edges, density, clusters, ...
     hybrid_edges/<event>/<window_id>.parquet   src, tgt (1-based index in the window), sim, cosine, jaccard
 
 Usage (from D:\\Research):
-    venv\\Scripts\\python.exe build_hybrid_mcl_sparse.py --scheme dynamic
-    venv\\Scripts\\python.exe build_hybrid_mcl_sparse.py --scheme fixed3 --inflation 2.0
+    venv\\Scripts\\python.exe build_hybrid_mcl.py --scheme dynamic
+    venv\\Scripts\\python.exe build_hybrid_mcl.py --scheme fixed3 --inflation 2.0
 """
 
 from __future__ import annotations
@@ -45,13 +36,12 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
-import scipy.sparse as sp
 import torch
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 EVENTS = ("charliehebdo", "ferguson", "germanwings-crash", "ottawashooting", "sydneysiege")
 URL = re.compile(r"https?://\S+|www\.\S+")
 MENTION = re.compile(r"@\w+")
@@ -146,100 +136,8 @@ def mcl(A: torch.Tensor, inflation: float, max_iter: int = 100, prune: float = 1
     return labels.numpy(), it
 
 
-def _term_matrix(toks: list[frozenset], idf: dict | None):
-    """Sparse (n x V) term matrix (terms in >= 2 tweets) and per-tweet set size, as in hybrid_matrices."""
-    df: dict[str, int] = {}
-    for s in toks:
-        for w in s:
-            df[w] = df.get(w, 0) + 1
-    vocab = {w: i for i, w in enumerate(w for w, c in df.items() if c >= 2)}
-    r, c = [], []
-    for i, s in enumerate(toks):
-        for w in s:
-            if w in vocab:
-                r.append(i)
-                c.append(vocab[w])
-    B = sp.csr_matrix((np.ones(len(r), dtype=np.float32), (r, c)), shape=(len(toks), max(len(vocab), 1)))
-    if idf is None:
-        return B, B, np.array([len(s) for s in toks], dtype=np.float32)
-    wv = np.zeros(B.shape[1], dtype=np.float32)
-    for t, j in vocab.items():
-        wv[j] = idf.get(t, 0.0)
-    return B, (B @ sp.diags(wv)).tocsr(), np.array([sum(idf.get(t, 0.0) for t in s) for s in toks], dtype=np.float32)
-
-
-def sparse_hybrid_edges(emb: torch.Tensor, toks: list[frozenset], alpha: float, beta: float, thr: float,
-                        idf: dict | None = None, block: int = 1024):
-    """Same edges as hybrid_matrices + threshold, computed in row blocks so memory is O(block * n), not O(n^2).
-    Returns (src, tgt, sim, cosine, jaccard) for pairs i < j with sim > thr, and the mean Jaccard over all pairs."""
+def process_window(emb_np, toks, alpha, beta, thr, inflation, idf=None):
     n = len(toks)
-    B, BW, size = _term_matrix(toks, idf)
-    BT = B.T.tocsc()
-    size_t = torch.from_numpy(size)
-    out = {k: [] for k in ("src", "tgt", "sim", "cosine", "jaccard")}
-    jac_sum = 0.0
-    for r0 in range(0, n, block):
-        r1 = min(n, r0 + block)
-        cos = emb[r0:r1] @ emb.T
-        inter = torch.from_numpy((BW[r0:r1] @ BT).toarray().astype(np.float32))
-        union = size_t[r0:r1, None] + size_t[None, :] - inter
-        jac = torch.where(union > 0, inter / union.clamp(min=1), torch.zeros_like(inter))
-        hyb = alpha * jac + beta * cos
-        upper = torch.arange(n)[None, :] > torch.arange(r0, r1)[:, None]        # j > i only
-        jac_sum += float(jac[upper].double().sum())
-        ii, jj = torch.nonzero(upper & (hyb > thr), as_tuple=True)
-        out["src"].append(ii + r0)
-        out["tgt"].append(jj)
-        out["sim"].append(hyb[ii, jj])
-        out["cosine"].append(cos[ii, jj])
-        out["jaccard"].append(jac[ii, jj])
-    res = {k: torch.cat(v) for k, v in out.items()}
-    return res, (jac_sum / (n * (n - 1) / 2) if n > 1 else 0.0)
-
-
-def sparse_mcl(src: np.ndarray, tgt: np.ndarray, w: np.ndarray, n: int, inflation: float, max_iter: int = 100,
-               prune: float = 1e-4, tol: float = 1e-5, block: int = 1024):
-    """Markov clustering with a sparse matrix (scipy CSC). Same algorithm and parameters as mcl():
-    self loops, column-normalise, then repeat expansion (M @ M) -> inflation -> normalise -> prune < `prune`
-    -> normalise until the largest change < tol. Inflation, normalisation and pruning act per column, so the
-    product is computed one column block at a time: memory is O(n * block) for the block plus the sparse M."""
-    A = sp.coo_matrix((np.concatenate([w, w]), (np.concatenate([src, tgt]), np.concatenate([tgt, src]))),
-                      shape=(n, n), dtype=np.float32).tocsc() + sp.identity(n, dtype=np.float32, format="csc")
-    M = (A @ sp.diags(1.0 / np.asarray(A.sum(0)).ravel())).tocsc().astype(np.float32)
-    it = 0
-    for it in range(1, max_iter + 1):
-        cols, delta = [], 0.0
-        for c0 in range(0, n, block):
-            c1 = min(n, c0 + block)
-            old = M[:, c0:c1]
-            P = (M @ old).toarray()
-            np.power(P, inflation, out=P)
-            P /= P.sum(0, keepdims=True)
-            P[P < prune] = 0
-            P /= P.sum(0, keepdims=True)
-            delta = max(delta, float(np.abs(P - old.toarray()).max()))
-            cols.append(sp.csc_matrix(P))
-        M = sp.hstack(cols, format="csc")
-        if delta < tol:
-            break
-    attractor = np.asarray(M.argmax(axis=0)).ravel()
-    _, labels = np.unique(attractor, return_inverse=True)
-    return labels, it
-
-
-def process_window(emb_np, toks, alpha, beta, thr, inflation, idf=None, method="auto", dense_max=11000):
-    """method: dense (n x n matrices), sparse (blockwise similarity + sparse MCL, no size limit),
-    auto = dense up to `dense_max` tweets (reproduces all earlier results), sparse above."""
-    n = len(toks)
-    if method == "sparse" or (method == "auto" and n > dense_max):
-        emb = torch.from_numpy(emb_np.astype(np.float32))
-        e, mean_j = sparse_hybrid_edges(emb, toks, alpha, beta, thr, idf)
-        t0 = time.time()
-        labels, iters = (sparse_mcl(e["src"].numpy(), e["tgt"].numpy(), e["sim"].numpy(), n, inflation)
-                         if n > 1 else (np.zeros(n, dtype=int), 0))
-        edges = {"src": (e["src"] + 1).numpy().astype(np.int32), "tgt": (e["tgt"] + 1).numpy().astype(np.int32),
-                 "sim": e["sim"].numpy(), "cosine": e["cosine"].numpy(), "jaccard": e["jaccard"].numpy()}
-        return labels, iters, edges, time.time() - t0, mean_j
     emb = torch.from_numpy(emb_np.astype(np.float32))
     cos, jac, hyb = hybrid_matrices(emb, toks, alpha, beta, idf)
     iu = torch.triu_indices(n, n, 1)
@@ -260,17 +158,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scheme", choices=("dynamic", "fixed3", "static"), default="dynamic")
     ap.add_argument("--hours", type=float, default=None, help="window length for --scheme static (per event run)")
-    ap.add_argument("--out-name", default=None, help="folder under pheme-clusters-sparse/ (default: derived from settings)")
+    ap.add_argument("--out-name", default=None, help="folder under pheme-clusters/ (default: derived from settings)")
     ap.add_argument("--threads", type=int, default=None, help="torch CPU threads")
     ap.add_argument("--jaccard", choices=("word", "idf"), default="word",
                     help="word = plain stop-word-free word-set Jaccard (default); idf = IDF-weighted Jaccard of stemmed words")
-    ap.add_argument("--max-window-nodes", type=int, default=None,
-                    help="static scheme: optionally refuse windows with more tweets (default: no limit, "
-                         "big windows use sparse MCL)")
-    ap.add_argument("--mcl", choices=("auto", "dense", "sparse"), default="auto",
-                    help="auto = dense MCL up to --dense-max tweets per window (same results as before), sparse above; "
-                         "dense / sparse = force one implementation")
-    ap.add_argument("--dense-max", type=int, default=11000)
+    ap.add_argument("--max-window-nodes", type=int, default=11000,
+                    help="static scheme: refuse windows with more tweets (dense MCL becomes too heavy)")
     ap.add_argument("--emb", choices=("minilm", "bertc"), default="minilm",
                     help="embedding used for the cosine term: minilm = sentence-BERT all-MiniLM-L6-v2; "
                          "bertc = bert-base-uncased mean-pooled, mean-centred over all tweets and L2-normalised")
@@ -288,7 +181,7 @@ def main():
         torch.set_num_threads(a.threads)
     if a.scheme == "static":
         assert a.hours, "--scheme static needs --hours"
-    out = ROOT / "pheme-clusters-sparse" / (a.out_name or (f"{a.scheme}_r{a.inflation:g}"
+    out = ROOT / "pheme-clusters" / (a.out_name or (f"{a.scheme}_r{a.inflation:g}"
                                      + ("" if a.threshold == 0.4 else f"_t{a.threshold:g}")
                                      + ("" if (a.min_tweets, a.max_bins) == (200, 8) else f"_m{a.min_tweets}_b{a.max_bins}")))
     (out / "hybrid_edges").mkdir(parents=True, exist_ok=True)
@@ -313,7 +206,7 @@ def main():
         if a.scheme == "static":                      # fixed window length in hours, same origin as the propagation windows
             win_of_tweet = ((sub["created_at_utc"] - origin) // pd.Timedelta(hours=a.hours)).values.astype(int) + 1
             big = np.bincount(win_of_tweet).max()
-            if a.max_window_nodes and big > a.max_window_nodes:
+            if big > a.max_window_nodes:
                 print(f"{ev}: SKIPPED, busiest {a.hours:g}h window has {big} tweets > {a.max_window_nodes}", flush=True)
                 continue
             win_of_bin = None
@@ -342,7 +235,7 @@ def main():
                 wid = f"{'D' if a.scheme == 'dynamic' else '3'}_{k}"
             toks = [(tokens_stem if idf is not None else tokens)(t) for t in sub["text"].values[pos]]
             labels, iters, edges, t_mcl, mean_j = process_window(
-                emb[rows[pos]], toks, a.alpha, a.beta, a.threshold, a.inflation, idf, a.mcl, a.dense_max)
+                emb[rows[pos]], toks, a.alpha, a.beta, a.threshold, a.inflation, idf)
             sizes = np.bincount(labels)
             n = len(pos)
             n_edges = len(edges["src"])
@@ -359,8 +252,7 @@ def main():
                 "density": n_edges / (n * (n - 1) / 2) if n > 1 else 0.0, "mean_jaccard_all_pairs": mean_j,
                 "clusters": len(sizes), "singleton_clusters": int((sizes == 1).sum()),
                 "largest_cluster": int(sizes.max()), "largest_cluster_frac": float(sizes.max() / n),
-                "mcl_iterations": iters, "mcl_seconds": t_mcl,
-                "mcl_method": "sparse" if a.mcl == "sparse" or (a.mcl == "auto" and n > a.dense_max) else "dense"})
+                "mcl_iterations": iters, "mcl_seconds": t_mcl})
             n_clu_total += len(sizes)
         print(f"{ev:18} {len(groups):4d} windows  {len(rows):6d} tweets  {n_clu_total:6d} clusters  "
               f"({time.time() - t_all:.0f}s)", flush=True)

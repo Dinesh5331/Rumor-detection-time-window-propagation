@@ -1,61 +1,13 @@
-# Whitelist: ignore everything at the top level (dataset, generated data, venv, papers, reports),
+# Whitelist: ignore everything at the top level (dataset, generated data, venv, papers, local notes),
 # then re-include only the code and docs that belong in the GitHub repo.
 /*
 
-# repo meta
 !/.gitignore
 !/README.md
 !/requirements.txt
 !/LICENSE
-
-# docs
-!/explanation.md
-!/implementation.md
-!/methodology_graph.md
-!/summary.md
-!/architecture.md
-!/expected_architecture.md
-
-# 1. data -> tables -> time windows
-!/build_dataframes.py
-!/build_time_window_graphs.py
-!/build_time_windows_from_dataframes.py
-!/event_timeline.py
-!/event_histograms.py
-
-# 2. propagation graphs (per thread / per event, GraphML)
-!/build_source_graphs.py
-!/build_event_graphs.py
-
-# 3. embeddings + semantic graphs
-!/embed_tweets_sbert.py
-!/embed_tweets_bert.py
-!/build_semantic_graphs.py
-
-# 4. hybrid semantic graph + Markov clustering, window selection
-!/build_hybrid_mcl.py
-!/build_hybrid_mcl_sparse.py
-!/window_diagnostics.py
-!/select_windows.py
-!/build_final_windows.py
-!/tune_clustering.py
-!/tune_final_clustering.py
-
-# 5. models
-!/rumour_common.py
-!/train_rumour_gnn.py
-!/tfidf_text_model.py
-!/baseline_rumour_lr.py
-!/finetune_bert_text.py
-
-# 6. evaluation and analysis
-!/evaluate_per_event.py
-!/bootstrap_ci.py
-!/summarize_results.py
-!/event_stats.py
-!/review_diagnostics.py
-!/jaccard_study.py
-!/jaccard_claim_study.py
+!/docs/
+!/src/
 
 __pycache__/
 *.pyc

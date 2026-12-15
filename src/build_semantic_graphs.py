@@ -34,7 +34,7 @@ import torch
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DF = ROOT / "pheme-dataframes"
 EMB = ROOT / "pheme-embeddings" / "minilm_l6_v2.npy"
 OUT = ROOT / "pheme-semantic-graphs"

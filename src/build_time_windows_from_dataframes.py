@@ -35,7 +35,7 @@ from build_time_window_graphs import to_graphml   # same GraphML writer as the o
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DF_DIR = ROOT / "pheme-dataframes"
 TS_FMT = "%Y-%m-%d %H:%M:%S"
 INTERVALS = (24, 12, 6, 3)
