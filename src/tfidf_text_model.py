@@ -54,6 +54,8 @@ def main():
     thr = best_threshold(y[m["val"]], pv)
     cols = ["event", "thread_id", "label", "y"]
     out = ROOT / "pheme-results" / "preds"
+    out.mkdir(parents=True, exist_ok=True)
+    (ROOT / "pheme-results" / "runs").mkdir(parents=True, exist_ok=True)
     sp[m["test"]][cols].assign(prob=pt).to_parquet(out / f"{a.tag}_seed0.parquet", index=False)
     sp[m["val"]][cols].assign(prob=pv).to_parquet(out / f"{a.tag}_seed0_val.parquet", index=False)
     row = {"tag": a.tag, "model": "tfidf-logreg", "seed": 0, "use_cluster": False, "use_window": False}
